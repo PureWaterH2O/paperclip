@@ -47,3 +47,12 @@ tests (`packages/shared/src/telemetry/no-transport.test.ts`, `server/src/__tests
 
 `README.md` quickstart (`curl https://paperclip.ing/install.sh`) installs the upstream
 npm-published CLI with telemetry intact. This fork runs from source only.
+
+## Runtime verification
+
+2026-08-16 — `scripts/watch-egress.sh` sampled all paperclip dev processes
+(`pnpm dev:both`: server :3100 with embedded PostgreSQL, UI preview :3101)
+every 5s for 150s while the HTTP API and UI were exercised continuously.
+Result: 594 ESTABLISHED connection samples, 100% loopback
+(127.0.0.1 ↔ 127.0.0.1; embedded Postgres on :54329 and local HTTP).
+**Zero non-local connections observed.**
