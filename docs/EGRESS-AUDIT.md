@@ -56,3 +56,15 @@ every 5s for 150s while the HTTP API and UI were exercised continuously.
 Result: 594 ESTABLISHED connection samples, 100% loopback
 (127.0.0.1 ↔ 127.0.0.1; embedded Postgres on :54329 and local HTTP).
 **Zero non-local connections observed.**
+
+## Updating from upstream
+
+Merges will conflict on the excised files (packages/shared/src/telemetry/client.ts,
+server/src/services/feedback-share-client.ts, cli/src/update-notice.ts,
+server/src/telemetry.ts, cli/src/telemetry.ts) — ALWAYS resolve by keeping OUR
+version, then port only non-telemetry changes by hand.
+1. `git fetch upstream && git merge upstream/master`
+2. Re-run: `pnpm -r test && ./scripts/verify-no-egress.sh`
+   (the no-transport tests fail the build if a merge reintroduces network code)
+3. Re-run: `./scripts/watch-egress.sh 180` with the stack up
+4. Re-grep for NEW hosts: repeat the sweep commands described at the top of this doc
