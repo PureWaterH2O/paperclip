@@ -1,46 +1,27 @@
-import path from "node:path";
+import type { TelemetryClient } from "../../packages/shared/src/telemetry/index.js";
 import {
-  TelemetryClient,
-  resolveTelemetryConfig,
-  loadOrCreateState,
   trackInstallStarted,
   trackInstallCompleted,
   trackCompanyImported,
 } from "../../packages/shared/src/telemetry/index.js";
-import { resolvePaperclipInstanceRoot } from "./config/home.js";
-import { readConfig } from "./config/store.js";
-import { cliVersion } from "./version.js";
 
-let client: TelemetryClient | null = null;
-
-export function initTelemetry(fileConfig?: { enabled?: boolean }): TelemetryClient | null {
-  if (client) return client;
-
-  const config = resolveTelemetryConfig(fileConfig);
-  if (!config.enabled) return null;
-
-  const stateDir = path.join(resolvePaperclipInstanceRoot(), "telemetry");
-  client = new TelemetryClient(config, () => loadOrCreateState(stateDir, cliVersion), cliVersion);
-  return client;
+// De-telemetry fork: telemetry can never initialize. The transport class was
+// deleted from packages/shared; only its type remains so the null-guarded
+// call sites compile unchanged. The re-exported track* helpers are dead code
+// (they require a client instance that can never exist).
+export function initTelemetry(_fileConfig?: { enabled?: boolean }): TelemetryClient | null {
+  return null;
 }
 
-export function initTelemetryFromConfigFile(configPath?: string): TelemetryClient | null {
-  try {
-    return initTelemetry(readConfig(configPath)?.telemetry);
-  } catch {
-    return initTelemetry();
-  }
+export function initTelemetryFromConfigFile(_configPath?: string): TelemetryClient | null {
+  return null;
 }
 
 export function getTelemetryClient(): TelemetryClient | null {
-  return client;
+  return null;
 }
 
-export async function flushTelemetry(): Promise<void> {
-  if (client) {
-    await client.flush();
-  }
-}
+export async function flushTelemetry(): Promise<void> {}
 
 export {
   trackInstallStarted,
